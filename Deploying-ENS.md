@@ -16,7 +16,7 @@ First, you need to deploy ENS's central component, the registry. To do so, paste
         if (typeof contract.address !== 'undefined') {
              console.log('Contract mined! address: ' + contract.address + ' transactionHash: ' + contract.transactionHash);
         }
-     });
+    });
 
 Once successfully mined, you will have a fresh ENS registry, whose root node is owned by the account that created the transaction (in this case, the first account on your node). This account has total control over the ENS registry - it can create and replace any node in the entire tree.
 
@@ -40,7 +40,7 @@ To deploy a first-in-first-served registrar on the root node of an ENS registry 
         if (typeof contract.address !== 'undefined') {
              console.log('Contract mined! address: ' + contract.address + ' transactionHash: ' + contract.transactionHash);
         }
-     });
+    });
 
 Once that transaction is mined, you can transfer ownership of the root node to the newly created registrar:
 
