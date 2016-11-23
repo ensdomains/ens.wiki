@@ -49,6 +49,21 @@ You can set the resolver contract for a name using `setResolver`:
 
     > ens.setResolver(namehash('somename.eth'), resolverAddress, {from: eth.accounts[0]});
 
+A resolver is any contract that implements the resolver interface implemented in [EIP 137](https://github.com/ethereum/EIPs/issues/137). You can deploy your own resolver, or you can use a publicly available one; on the mainnet, a simple resolver that supports 'address' records and is usable by anyone is available at `0x71e122fc87aa184b966dfaaa81f9f37f45da9bae`. To use it, first set it as the resolver for your name:
+
+    ens.setResolver(namehash('somename.eth'), '0x71e122fc87aa184b966dfaaa81f9f37f45da9bae', {from: eth.accounts[0]});
+
+Then, construct a contract interface to it:
+
+    var resolverContract = eth.contract([{"constant":true,"inputs":[{"name":"node","type":"bytes32"}],"name":"addr","outputs":[{"name":"ret","type":"address"}],"payable":false,"type":"function"},{"constant":true,"inputs":[{"name":"node","type":"bytes32"},{"name":"kind","type":"bytes32"}],"name":"has","outputs":[{"name":"","type":"bool"}],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"addr","type":"address"}],"name":"setAddr","outputs":[],"payable":false,"type":"function"},{"inputs":[{"name":"ensAddr","type":"address"}],"type":"constructor"},{"payable":false,"type":"fallback"}]);
+    var resolver = resolverContract.at('0x71e122fc87aa184b966dfaaa81f9f37f45da9bae');
+
+Finally, call the resolver's `setAddr` method to set the address the name resolves to:
+
+    resolver.setAddr(namehash('somename.eth'), eth.accounts[0], {from: eth.accounts[0]})
+
+The above example configures 'somename.eth' to resolve to the address of your primary account.
+
 ### Transferring a name
 
 You can transfer ownership of a name you control to someone else using `setOwner`:
