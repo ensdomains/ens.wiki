@@ -24,8 +24,6 @@ You can also start auctions for several names simultaneously, to disguise which 
 
     registrar.startAuctions([web3.sha3('decoy1'), web3.sha3('name'), web3.sha3('decoy2')], {from: eth.accounts[0]});
 
-Starting an auction 
-
 When a name is available for auction, you can check the end time of the auction as follows:
 
     new Date(registrar.entries(web3.sha3('name'))[2].toNumber() * 1000)
