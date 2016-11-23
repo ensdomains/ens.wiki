@@ -1,6 +1,6 @@
 # Registering a name with the auction registrar
 
-The public ENS registry on the Ropsten testnet uses an auction registrar to hand out names on the '.eth' top level domain. This registrar implements a blind auction, and is described in [EIP 162](https://github.com/ethereum/EIPs/issues/162).
+The public ENS registry on the Ropsten testnet uses an auction registrar to hand out names on the '.eth' top level domain. This registrar implements a blind auction, and is described in [EIP 162](https://github.com/ethereum/EIPs/issues/162). Names are initially required to be at least 7 characters long.
 
 Registering a name with the auction registrar is a multi-step process. Before starting, make sure you have a contract instance for the registrar:
 
@@ -23,6 +23,8 @@ To start an auction for a name that's not already up for auction, call `startAuc
 You can also start auctions for several names simultaneously, to disguise which name you're actually interested in registering:
 
     registrar.startAuctions([web3.sha3('decoy1'), web3.sha3('name'), web3.sha3('decoy2')], {from: eth.accounts[0]});
+
+Auctions normally run for 1 week, but auctions that start in the first week after deployment of ENS are extended to end 2 weeks after initial deployment.
 
 When a name is available for auction, you can check the end time of the auction as follows:
 
