@@ -1,6 +1,6 @@
 # Deploying ENS
 
-If you'd like to deploy ENS on your own network, or deploy your own copy of ENS on a public network, this guide shows you how. If you want to use an existing ENS deployment, read [[this guide|Interacting-with-the-ENS-registry]] instead. If you want to register a name on the Ropsten (testnet) ENS deployment, read [[registering a name with the auction registrar|AuctionRegistration]].
+If you'd like to deploy ENS on your own network, or deploy your own copy of ENS on a public network, this guide shows you how. If you want to use an existing ENS deployment, read [[this guide|Interacting-with-the-ENS-registry]] instead. If you want to register a name on the Ropsten (testnet) ENS deployment, read [[registering a name with the auction registrar]].
 
 ## Deploy the registry
 
