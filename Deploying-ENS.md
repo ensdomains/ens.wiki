@@ -46,5 +46,5 @@ Once that transaction is mined, you can transfer ownership of the root node to t
 
     ens.setOwner(0, registrar.address, {from: eth.accounts[0]});
 
-Users can now register names with the registrar; for instructions read [[registering a name with the FIFS registrar|FIFSRegistration]].
+Users can now register names with the registrar; for instructions read [[registering a name with the FIFS registrar|Registering-a-name-with-the-FIFS-registrar]].
  
