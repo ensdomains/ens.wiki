@@ -49,3 +49,18 @@ If you want, create a subdomain and do the whole thing all over again:
     ens.setSubnodeOwner(namehash('myname.eth'), web3.sha3('foo'), eth.accounts[1], {from: eth.accounts[0]});
     ens.setResolver(namehash('foo.myname.eth'), resolver.address, {from: eth.accounts[1]});
     ...
+
+## Documentation
+
+ - [[Registering a name with the auction registrar|Registering-a-name-with-the-auction-registrar]]
+ - [[Registering a name with the FIFS registrar|Registering-a-name-with-the-FIFS-registrar]]
+ - [[Interacting with the ENS registry|Interacting-with-the-ENS-registry]]
+ - [[Deploying your own ENS instance|Deploying-ENS]]
+
+## Resources
+
+ - [EIP137 - Ethereum Name Service](https://github.com/ethereum/EIPs/issues/137)
+ - [EIP162 - Initial ENS Registrar Specification](https://github.com/ethereum/EIPs/issues/162)
+ - [Javascript library for ENS](https://www.npmjs.com/package/ethereum-ens)
+ - [Nick's talk on ENS at DevCon 2](https://www.youtube.com/watch?v=pLDDbCZXvTE)
+ - [DevCon 2 talk slides](https://arachnid.github.io/devcon2/#/title)
