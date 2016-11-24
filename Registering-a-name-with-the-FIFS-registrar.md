@@ -1,23 +1,23 @@
 # Registering a name with the FIFS registrar
 
-This guide assumes that you are attempting to register a name with a registrar that implements the first-in-first-served interface for registering domains. The public ENS deployment on Ropsten uses the auction registrar instead; to learn how to register a name with that, read [[this guide|Registering-a-name-with-the-auction-registrar]] instead.
+This guide assumes that you are attempting to register a name with a registrar that implements the first-in-first-served interface for registering domains. The public ENS deployment on Ropsten uses a first-in-first served registrar for the '.test' top level domain. Domains on this TLD are configured to expire, allowing anyone else to claim them, 28 days after registration. If you want a permanent name, use the auction registrar instead; to learn how to register a name with that, read [[this guide|Registering-a-name-with-the-auction-registrar]] instead. Note that once deployed on mainnet, this will be the only registrar available; '.test' is for Ropsten only.
 
-For simplicity, this guide assumes the FIFS registrar is deployed at the root of the ENS hierarchy - that is, it lets you register top-level domains.
+First, download [ensutils.js](https://github.com/ethereum/ens/blob/master/ensutils.js) to your local machine, and import it into a running Ethereum console:
 
-First, create a contract definition for the FIFS registrar:
+    loadScript('/path/to/ensutils.js');
 
-    var registrarContract = eth.contract([{"constant":false,"inputs":[{"name":"subnode","type":"bytes32"},{"name":"owner","type":"address"}],"name":"register","outputs":[],"payable":false,"type":"function"},{"inputs":[{"name":"ensAddr","type":"address"},{"name":"node","type":"bytes32"}],"type":"constructor"}]);
+This script defines an object `testRegistrar`, for interacting with the registrar for the .test TLD. If you want to interact with a different first-in-first-served registrar, you can instantiate it with:
 
-Next, obtain the address of the FIFS registrar, and create a contract instance with that address. If you have already created an instance of the ENS registry contract by following [[this guide|Interacting-with-the-ENS-registry]], you can fetch the FIFS registrar address from ENS as follows:
+    var myRegistrar = fifsRegistrarContract.at(address);
 
-    var registrar = registrarContract.at(ens.owner(0));
+Before registering, check that nobody owns the name you want to register:
 
-Here, 0 is the address of the root node, and assumes the registrar you want to register with is for the root. If you don't have an ens instance already, you can specify the address of the registrar manually:
+    new Date(testRegistrar.expiryTimes(web3.sha3('myname')).toNumber() * 1000)
 
-    var registrar = registrarContract.at('0x1234...');
+If this line returns a date earlier than the current date, the name is available and you're good to go.
 
-The FIFS registrar's interface is extremely simple, and exposes a method called `register` that you can call with the (hashed) name you want to register. To register a name, simply call that method to send a registration transaction:
+The FIFS registrar's interface is extremely simple, and exposes a method called `register` that you can call with the (hashed) name you want to register and the address you want to own the name. To register a name, simply call that method to send a registration transaction:
 
-    registrar.register(web3.sha3('myname'), eth.accounts[0], {from: eth.accounts[0]});
+    testRegistrar.register(web3.sha3('myname'), eth.accounts[0], {from: eth.accounts[0]});
 
 Once this transaction is mined, assuming the name was not already assigned, it will be assigned to you, and you can proceed to [[interact with the registry using your new name|Interacting-with-the-ENS-registry]].
