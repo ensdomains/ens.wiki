@@ -2,32 +2,17 @@
 
 The ENS registry forms the central component of ENS, mapping from hashed names to resolvers, as well as the owners of the names and their TTL (caching time-to-live).
 
-Before you can make any changes to the ENS registry, you need to control an account that has ownership of a name in ENS. To obtain an ENS name on the Ropsten testnet, see [[registering a name with the auction registrar|AuctionRegistration]]. Alternately, you can obtain a subdomain from someone else who owns a domain, or [[deploy your own ENS registry|Deploying-ENS]]. Note that while anyone can deploy their own ENS registry, those names will only be resolvable by users who reference that registry in their code.
+Before you can make any changes to the ENS registry, you need to control an account that has ownership of a name in ENS. To obtain an ENS name on the Ropsten testnet, see [[registering a name with the auction registrar|AuctionRegistration]] for '.eth', or [[registering a name with the test registrar|Registering-a-name-with-the-FIFS-registrar]] for '.test'. Names on '.test' are temporary, and can be claimed by someone else 28 days later.
+
+Alternately, you can obtain a subdomain from someone else who owns a domain, or [[deploy your own ENS registry|Deploying-ENS]]. Note that while anyone can deploy their own ENS registry, those names will only be resolvable by users who reference that registry in their code.
 
 ## Updating the registry from an Ethereum console
 
-First, create a web3 contract instance that's aware of the ENS registry ABI:
+First, download [ensutils.js](https://github.com/ethereum/ens/blob/master/ensutils.js) to your local machine, and import it into a running Ethereum console:
 
-    var ensContract = eth.contract([{"constant":true,"inputs":[{"name":"node","type":"bytes32"}],"name":"resolver","outputs":[{"name":"","type":"address"}],"payable":false,"type":"function"},{"constant":true,"inputs":[{"name":"node","type":"bytes32"}],"name":"owner","outputs":[{"name":"","type":"address"}],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"label","type":"bytes32"},{"name":"owner","type":"address"}],"name":"setSubnodeOwner","outputs":[],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"ttl","type":"uint64"}],"name":"setTTL","outputs":[],"payable":false,"type":"function"},{"constant":true,"inputs":[{"name":"node","type":"bytes32"}],"name":"ttl","outputs":[{"name":"","type":"uint64"}],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"resolver","type":"address"}],"name":"setResolver","outputs":[],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"owner","type":"address"}],"name":"setOwner","outputs":[],"payable":false,"type":"function"},{"anonymous":false,"inputs":[{"indexed":true,"name":"node","type":"bytes32"},{"indexed":false,"name":"owner","type":"address"}],"name":"Transfer","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"name":"node","type":"bytes32"},{"indexed":true,"name":"label","type":"bytes32"},{"indexed":false,"name":"owner","type":"address"}],"name":"NewOwner","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"name":"node","type":"bytes32"},{"indexed":false,"name":"resolver","type":"address"}],"name":"NewResolver","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"name":"node","type":"bytes32"},{"indexed":false,"name":"ttl","type":"uint64"}],"name":"NewTTL","type":"event"}]);
+    loadScript('/path/to/ensutils.js');
 
-On Ropsten, the public ENS registry is deployed at `0x112234455c3a32fd11230c42e7bccd4a84e02010`. Instantiate a contract instance with the address of the registry you want to interact with:
-
-    var ens = ensContract.at('0x112234455c3a32fd11230c42e7bccd4a84e02010');
-
-Finally, to facilitate deriving node IDs from human-readable names, define the namehash function:
-
-    function namehash(name) {
-        var node = '0x0000000000000000000000000000000000000000000000000000000000000000';
-        if(name != '') {
-            var labels = name.split(".");
-            for(var i = labels.length - 1; i >= 0; i--) {
-                node = web3.sha3(node + web3.sha3(labels[i]).slice(2), {encoding: 'hex'});
-            }
-        }
-        return node.toString();
-    }
-
-You can now use the registry interface as documented in [EIP 137](https://github.com/ethereum/EIPs/issues/137).
+This defines, amongst others, an object called 'ens' that implements the registry interface as documented in [EIP 137](https://github.com/ethereum/EIPs/issues/137).
 
 ### Getting the owner of a name
 
@@ -49,18 +34,13 @@ You can set the resolver contract for a name using `setResolver`:
 
     > ens.setResolver(namehash('somename.eth'), resolverAddress, {from: eth.accounts[0]});
 
-A resolver is any contract that implements the resolver interface implemented in [EIP 137](https://github.com/ethereum/EIPs/issues/137). You can deploy your own resolver, or you can use a publicly available one; on the mainnet, a simple resolver that supports 'address' records and is usable by anyone is available at `0x71e122fc87aa184b966dfaaa81f9f37f45da9bae`. To use it, first set it as the resolver for your name:
+A resolver is any contract that implements the resolver interface implemented in [EIP 137](https://github.com/ethereum/EIPs/issues/137). You can deploy your own resolver, or you can use a publicly available one; on the mainnet, a simple resolver that supports 'address' records and is usable by anyone is available; ensutils.js exposes it as `publicResolver`. To use it, first set it as the resolver for your name:
 
-    ens.setResolver(namehash('somename.eth'), '0x71e122fc87aa184b966dfaaa81f9f37f45da9bae', {from: eth.accounts[0]});
+    ens.setResolver(namehash('somename.eth'), publicResolver.address, {from: eth.accounts[0]});
 
-Then, construct a contract interface to it:
+Then, call the resolver's `setAddr` method to set the address the name resolves to:
 
-    var resolverContract = eth.contract([{"constant":true,"inputs":[{"name":"node","type":"bytes32"}],"name":"addr","outputs":[{"name":"ret","type":"address"}],"payable":false,"type":"function"},{"constant":true,"inputs":[{"name":"node","type":"bytes32"},{"name":"kind","type":"bytes32"}],"name":"has","outputs":[{"name":"","type":"bool"}],"payable":false,"type":"function"},{"constant":false,"inputs":[{"name":"node","type":"bytes32"},{"name":"addr","type":"address"}],"name":"setAddr","outputs":[],"payable":false,"type":"function"},{"inputs":[{"name":"ensAddr","type":"address"}],"type":"constructor"},{"payable":false,"type":"fallback"}]);
-    var resolver = resolverContract.at('0x71e122fc87aa184b966dfaaa81f9f37f45da9bae');
-
-Finally, call the resolver's `setAddr` method to set the address the name resolves to:
-
-    resolver.setAddr(namehash('somename.eth'), eth.accounts[0], {from: eth.accounts[0]})
+    publicResolver.setAddr(namehash('somename.eth'), eth.accounts[0], {from: eth.accounts[0]})
 
 The above example configures 'somename.eth' to resolve to the address of your primary account.
 
