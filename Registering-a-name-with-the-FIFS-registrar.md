@@ -1,6 +1,8 @@
 # Registering a name with the FIFS registrar
 
-This guide assumes that you are attempting to register a name with a registrar that implements the first-in-first-served interface for registering domains. The public ENS deployment on Ropsten uses a first-in-first served registrar for the '.test' top level domain. Domains on this TLD are configured to expire, allowing anyone else to claim them, 28 days after registration. If you want a permanent name, use the auction registrar instead; to learn how to register a name with that, read [[this guide|Registering-a-name-with-the-auction-registrar]] instead. Note that once deployed on mainnet, this will be the only registrar available; '.test' is for Ropsten only.
+This guide assumes that you are attempting to register a name with a registrar that implements the first-in-first-served interface for registering domains. The public ENS deployment on Ropsten uses a first-in-first served registrar for the '.test' top level domain. Domains on this TLD are configured to expire, allowing anyone else to claim them, 28 days after registration.
+
+If you want a permanent name, use the auction registrar instead; to learn how to register a name with that, read [[this guide|Registering-a-name-with-the-auction-registrar]] instead. Note that once deployed on mainnet, this will be the only registrar available; '.test' is for Ropsten only.
 
 First, download [ensutils.js](https://github.com/ethereum/ens/blob/master/ensutils.js) to your local machine, and import it into a running Ethereum console:
 
