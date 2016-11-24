@@ -18,11 +18,11 @@ If the returned value is `0`, the name is available, and not currently up for au
 
 To start an auction for a name that's not already up for auction, call `startAuction`:
 
-    registrar.startAuction(web3.sha3('name'), {from: eth.accounts[0]});
+    registrar.startAuction(web3.sha3('name'), {from: eth.accounts[0], gas: 100000});
 
 You can also start auctions for several names simultaneously, to disguise which name you're actually interested in registering:
 
-    registrar.startAuctions([web3.sha3('decoy1'), web3.sha3('name'), web3.sha3('decoy2')], {from: eth.accounts[0]});
+    registrar.startAuctions([web3.sha3('decoy1'), web3.sha3('name'), web3.sha3('decoy2')], {from: eth.accounts[0], gas: 1000000});
 
 Auctions normally run for 1 week, but auctions that start in the first week after deployment of ENS are extended to end 2 weeks after initial deployment.
 
@@ -53,7 +53,7 @@ The arguments are, in order, the name you want to register, the account you want
 
 Next, submit your bid to the registrar:
 
-    registrar.newBid(bid, {from: eth.accounts[0], value: web3.toWei(2, 'ether')});
+    registrar.newBid(bid, {from: eth.accounts[0], value: web3.toWei(2, 'ether'), gas: 500000});
 
 In the example above, we're sending 2 ether, even though our maximum bid is 1 ether; this is to disguise the true value of our bid. When we reveal our bid later, we will get the extra 1 ether back; the most we can pay for the name is 1 ether, as we specified when generating the bid.
 
@@ -67,7 +67,7 @@ In order to win an auction, you must 'reveal' your bid. This can be done at any 
 
 To reveal, call the `unsealBid` function with the same values you provided earlier:
 
-    registrar.unsealBid(web3.sha3('name'), eth.accounts[0], web3.toWei(1, 'ether'), web3.sha3('secret'), {from: eth.accounts[0]);
+    registrar.unsealBid(web3.sha3('name'), eth.accounts[0], web3.toWei(1, 'ether'), web3.sha3('secret'), {from: eth.accounts[0], gas: 500000});
 
 The arguments to `unsealBid` have the same order and meaning as those to `shaBid`, described in the bidding step.
 
@@ -85,7 +85,7 @@ and the value of the current winning bid with
 
 Once the auction has completed, it must be finalized in order for the name to be assigned to the winning bidder. Any user can perform this step; to do it yourself, call the `finalizeAuction` function like so:
 
-    registrar.finalizeAuction(web3.sha3('name'));
+    registrar.finalizeAuction(web3.sha3('name'), {from: eth.accounts[0], gas: 500000});
 
 Once called, the winning bidder will be refunded the difference between their bid and the next highest bidder. If you're the only bidder, you get back all but 0.1 eth of your bid. The winner is then assigned the name in ENS.
 
