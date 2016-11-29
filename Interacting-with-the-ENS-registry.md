@@ -64,6 +64,10 @@ Note the use of `web3.sha3()` instead of `namehash()` when specifying the subdom
 
 The owner of a name can reassign ownership of subdomains at any time, even if they're owned by someone else.
 
+### Resolving Names
+
+Now you're ready to resolve your newly created name. For details how, read [[this page|Resolving-ENS-names]].
+
 ## Interacting with ENS from a DApp
 
 An [NPM module](https://www.npmjs.com/package/ethereum-ens) is available to facilitate interacting with the ENS from Javascript-based DApps.
