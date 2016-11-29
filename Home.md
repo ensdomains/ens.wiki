@@ -33,6 +33,14 @@ If you want, create a subdomain and do the whole thing all over again:
     ens.setResolver(namehash('foo.myname.eth'), resolver.address, {from: eth.accounts[1]});
     ...
 
+Finally, you can resolve your newly created name:
+
+    getAddr('myname.eth')
+
+which is shorthand for:
+
+    resolverContract.at(ens.resolver(namehash('myname.eth'))).addr(namehash('myname.eth'))
+
 ## Documentation
 
  - [[Registering a name with the auction registrar|Registering-a-name-with-the-auction-registrar]]
